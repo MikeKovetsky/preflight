@@ -1,5 +1,5 @@
 {
-  "name": "preflight-tech",
+  "name": "preflight-ai",
   "version": "0.16.0",
   "description": "Pre-launch conversion evals and copy evolution CLI for AI agents (Preflight MCP client).",
   "type": "module",

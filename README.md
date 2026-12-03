@@ -51,16 +51,16 @@ url = "https://preflight.tech/api/mcp"
 bearer_token_env_var = "PREFLIGHT_API_KEY"
 ```
 
-### 3. CLI (`preflight-tech`, zero dependencies, Node 18+)
+### 3. CLI (`preflight-ai`, zero dependencies, Node 18+)
 ```bash
 # Mint a free $10 API key (no card)
-npx preflight-tech signup you@company.com
+npx preflight-ai signup you@company.com
 
 # Compare two variants (text, URLs, or local PNG/JPG files)
-npx preflight-tech decide "Headline A" "Headline B" --surface landing_page_hero --audience "AI founders"
+npx preflight-ai decide "Headline A" "Headline B" --surface landing_page_hero --audience "AI founders"
 
 # Evolve stronger copy with verified fact & claim linting
-npx preflight-tech evolve "Baseline headline" --surface landing_page_hero --facts "free $10 key,no card"
+npx preflight-ai evolve "Baseline headline" --surface landing_page_hero --facts "free $10 key,no card"
 ```
 
 ### 4. GitHub Action (PR Conversion Gate)
@@ -115,7 +115,7 @@ Every number below was measured strictly blind (zero spend, CTR, CPA, or winner 
 │   ├── preflight-ads/SKILL.md      # Paid still image ads & ad copy
 │   ├── preflight-emails/SKILL.md   # Lifecycle & marketing emails
 │   └── preflight-copy/SKILL.md     # Landing pages, CTAs, paywalls, pricing
-├── cli/                            # Zero-dependency preflight-tech CLI (npm)
+├── cli/                            # Zero-dependency preflight-ai CLI (npm)
 ├── action.yml + action/run.mjs     # GitHub Action PR Conversion Gate
 ├── server.json                     # Official MCP Registry manifest
 └── examples/                       # Copy-paste Claude Code, CI, and Node recipes
