@@ -1,0 +1,40 @@
+{
+  "name": "preflight-cli",
+  "version": "0.16.0",
+  "description": "Pre-launch conversion evals and copy evolution CLI for AI agents (Preflight MCP client).",
+  "type": "module",
+  "bin": {
+    "preflight": "./bin/preflight.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md"
+  ],
+  "homepage": "https://preflight.tech",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MikeKovetsky/preflight.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/MikeKovetsky/preflight/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "preflight",
+    "mcp",
+    "ai-agents",
+    "conversion",
+    "ab-testing",
+    "evals",
+    "ads",
+    "email",
+    "copywriting"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,39 @@
+name: 'Preflight Conversion Gate'
+description: 'Compare a PR preview URL against production using Preflight decide and post the verdict as a sticky PR comment.'
+author: 'Mike Kovetsky'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+inputs:
+  api_key:
+    description: 'Preflight API key (pf_live_...). Mint one free with $10 balance via `npx preflight-cli signup you@company.com`.'
+    required: true
+  baseline_url:
+    description: 'Live production URL to beat.'
+    required: true
+  candidate_url:
+    description: 'PR preview URL to evaluate against production.'
+    required: true
+  surface:
+    description: 'Surface preset (landing_page, pricing, paywall, onboarding, ui, cta).'
+    required: false
+    default: 'landing_page'
+  audience:
+    description: 'Target buyer description.'
+    required: false
+    default: ''
+  goal:
+    description: 'Conversion goal.'
+    required: false
+    default: ''
+  endpoint:
+    description: 'Preflight MCP HTTP endpoint.'
+    required: false
+    default: 'https://preflight.tech/api/mcp'
+  github_token:
+    description: 'GitHub token used to post the sticky PR comment (optional).'
+    required: false
+    default: ''
+runs:
+  using: 'node20'
+  main: 'action/run.mjs'

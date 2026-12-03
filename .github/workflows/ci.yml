@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run preflight-cli tests
+        working-directory: cli
+        run: npm test
+      - name: Validate server.json and skill frontmatter
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const server = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            if (!server.name || !server.version || !Array.isArray(server.remotes) || !server.remotes[0]?.url) {
+              throw new Error("Invalid server.json");
+            }
+            for (const dir of fs.readdirSync("skills")) {
+              const md = fs.readFileSync(`skills/${dir}/SKILL.md`, "utf8");
+              if (!md.startsWith("---\nname: ") || !md.includes("\ndescription: ")) {
+                throw new Error(`Missing frontmatter in skills/${dir}/SKILL.md`);
+              }
+              if (md.includes("\u2014")) {
+                throw new Error(`Em-dash found in skills/${dir}/SKILL.md`);
+              }
+            }
+            const readme = fs.readFileSync("README.md", "utf8");
+            if (readme.includes("\u2014")) throw new Error("Em-dash found in README.md");
+            console.log("Manifests and skills validated.");
+          '

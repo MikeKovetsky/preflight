@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MikeKovetsky/preflight",
+  "title": "Preflight",
+  "description": "Pre-launch conversion evals and copy evolution for AI agents over MCP. Compare ads, emails, and pages blind (decide), evolve stronger variants (evolve), and report real outcomes for 100% credit rebates (report).",
+  "version": "0.16.0",
+  "repository": {
+    "url": "https://github.com/MikeKovetsky/preflight",
+    "source": "github"
+  },
+  "websiteUrl": "https://preflight.tech",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://preflight.tech/api/mcp"
+    }
+  ]
+}
