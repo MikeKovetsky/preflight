@@ -85,7 +85,7 @@ async function main() {
     `- **Why:** ${reason}`,
     ...(mutations.length ? ['', '**Suggested changes:**', ...mutations.map((m) => `- ${m}`)] : []),
     '',
-    `<sub>Report live outcomes after shipping with \`npx preflight-ai report ${pid} ...\` to earn a 100% credit rebate. Powered by [Preflight](https://preflight.tech).</sub>`,
+    `<sub>Report live outcomes after shipping with \`npx run-preflight report ${pid} ...\` to earn a 100% credit rebate. Powered by [Preflight](https://preflight.tech).</sub>`,
   ].join('\n');
 
   console.log(comment);
