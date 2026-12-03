@@ -97,7 +97,7 @@ export async function callMcpTool(toolName, toolArgs, { baseUrl = DEFAULT_BASE_U
   });
   const body = await res.json().catch(() => null);
   if (res.status === 401) {
-    throw new Error('Unauthorized. Run `npx preflight-cli signup you@company.com` or set PREFLIGHT_API_KEY.');
+    throw new Error('Unauthorized. Run `npx preflight-tech signup you@company.com` or set PREFLIGHT_API_KEY.');
   }
   if (!res.ok || body?.error) {
     throw new Error(body?.error?.message || `Preflight API error (HTTP ${res.status})`);

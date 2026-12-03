@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.MikeKovetsky/preflight",
   "title": "Preflight",
-  "description": "Pre-launch conversion evals and copy evolution for AI agents over MCP. Compare ads, emails, and pages blind (decide), evolve stronger variants (evolve), and report real outcomes for 100% credit rebates (report).",
+  "description": "Your agent writes 50 drafts. Preflight picks which one ships. Pre-launch A/B evals over MCP.",
   "version": "0.16.0",
   "repository": {
     "url": "https://github.com/MikeKovetsky/preflight",

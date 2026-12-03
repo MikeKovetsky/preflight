@@ -6,7 +6,7 @@ branding:
   color: 'blue'
 inputs:
   api_key:
-    description: 'Preflight API key (pf_live_...). Mint one free with $10 balance via `npx preflight-cli signup you@company.com`.'
+    description: 'Preflight API key (pf_live_...). Mint one free with $10 balance via `npx preflight-tech signup you@company.com`.'
     required: true
   baseline_url:
     description: 'Live production URL to beat.'
