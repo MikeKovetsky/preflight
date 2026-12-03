@@ -1,20 +1,57 @@
 /**
  * Preflight GitHub Action:
  * Calls Preflight `decide` comparing `baseline_url` (production) vs `candidate_url` (PR preview)
- * and posts a concise verdict, reasons, and `prediction_id` comment on the PR.
+ * and posts a concise verdict, reasons, warnings, and rebate payload comment on the PR.
  */
 
 import { readFileSync } from 'node:fs';
 
 const MARKER = '<!-- preflight-conversion-gate -->';
 
-function formatReasons(raw) {
+function formatReasons(raw, fallback = '') {
   if (Array.isArray(raw)) {
     const clean = raw.map((s) => String(s).trim()).filter(Boolean);
-    return clean.length ? clean.join(' ') : 'No summary returned.';
+    if (clean.length) return clean.join(' ');
+  } else if (typeof raw === 'string' && raw.trim()) {
+    return raw.trim();
   }
-  const text = typeof raw === 'string' ? raw.trim() : '';
-  return text || 'No summary returned.';
+  const fb = typeof fallback === 'string' ? fallback.trim() : '';
+  return fb || 'No summary returned.';
+}
+
+async function parseMcpResponse(res) {
+  const ct = (res.headers?.get?.('content-type') || '').toLowerCase();
+  const rawText = await res.text();
+  if (!rawText.trim()) return null;
+  if (ct.includes('text/event-stream') || rawText.trimStart().startsWith('event:') || rawText.trimStart().startsWith('data:')) {
+    let lastJson = null;
+    for (const line of rawText.split(/\r?\n/)) {
+      if (!line.startsWith('data:')) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      try {
+        const parsed = JSON.parse(payload);
+        if (parsed && (parsed.result !== undefined || parsed.error !== undefined)) return parsed;
+        lastJson = parsed;
+      } catch {
+        // skip non-JSON SSE frames
+      }
+    }
+    return lastJson;
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return null;
+  }
+}
+
+async function assertGitHubOk(res, step) {
+  if (res.ok) return;
+  const detail = await res.text().catch(() => '');
+  throw new Error(
+    `GitHub API ${step} failed (HTTP ${res.status}). Ensure your workflow grants \`permissions: { pull-requests: write }\`. ${detail.slice(0, 240)}`.trim(),
+  );
 }
 
 async function main() {
@@ -29,6 +66,11 @@ async function main() {
 
   if (!apiKey) throw new Error('Missing Preflight api_key input.');
   if (!baselineUrl || !candidateUrl) throw new Error('Both baseline_url and candidate_url are required.');
+
+  const variants = [
+    { id: 'production', url: baselineUrl, is_baseline: true },
+    { id: 'pr_preview', url: candidateUrl },
+  ];
 
   const res = await fetch(endpoint, {
     method: 'POST',
@@ -45,10 +87,7 @@ async function main() {
       params: {
         name: 'decide',
         arguments: {
-          variants: [
-            { id: 'production', url: baselineUrl, is_baseline: true },
-            { id: 'pr_preview', url: candidateUrl },
-          ],
+          variants,
           surface,
           audience,
           goal,
@@ -57,7 +96,7 @@ async function main() {
     }),
   });
 
-  const rpc = await res.json();
+  const rpc = await parseMcpResponse(res);
   if (!res.ok || rpc?.error || rpc?.result?.isError) {
     const msg = rpc?.error?.message || rpc?.result?.content?.[0]?.text || `HTTP ${res.status}`;
     throw new Error(`Preflight decide failed: ${msg}`);
@@ -66,8 +105,9 @@ async function main() {
   const items = (out.items || []).slice().sort((a, b) => (a.rank || 99) - (b.rank || 99));
   const winner = items[0]?.id || 'unknown';
   const verdict = out.verdict_status || 'DONE';
-  const reason = formatReasons(out.meta?.judge?.why_winner);
+  const reason = formatReasons(out.meta?.judge?.why_winner, out.verdict_reason);
   const mutations = Array.isArray(out.next_mutations) ? out.next_mutations.slice(0, 3) : [];
+  const warnings = Array.isArray(out.meta?.warnings) ? out.meta.warnings.filter(Boolean) : [];
   const pid = out.prediction_id || '';
 
   const headline =
@@ -84,8 +124,21 @@ async function main() {
     `- **Verdict:** \`${verdict}\` · **Surface:** \`${surface}\` · **Prediction ID:** \`${pid}\``,
     `- **Why:** ${reason}`,
     ...(mutations.length ? ['', '**Suggested changes:**', ...mutations.map((m) => `- ${m}`)] : []),
+    ...(warnings.length ? ['', '**Notes:**', ...warnings.map((w) => `- ${w}`)] : []),
     '',
-    `<sub>Report live outcomes after shipping with \`npx run-preflight report ${pid} ...\` to earn a 100% credit rebate. Powered by [Preflight](https://preflight.tech).</sub>`,
+    '<details>',
+    '<summary>Report live outcomes for a 100% credit rebate</summary>',
+    '',
+    'Save the exact `variants.json` below and run:',
+    '```bash',
+    `npx run-preflight report ${pid} --outcomes outcomes.json --variants variants.json --metric cvr`,
+    '```',
+    '```json',
+    JSON.stringify(variants, null, 2),
+    '```',
+    '</details>',
+    '',
+    '<sub>Powered by [Preflight](https://preflight.tech).</sub>',
   ].join('\n');
 
   console.log(comment);
@@ -102,20 +155,24 @@ async function main() {
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
       };
-      const existing = await fetch(`${apiBase}/issues/${prNumber}/comments`, { headers: ghHeaders }).then((r) => r.json());
+      const listRes = await fetch(`${apiBase}/issues/${prNumber}/comments`, { headers: ghHeaders });
+      await assertGitHubOk(listRes, 'list PR comments');
+      const existing = await listRes.json();
       const prev = Array.isArray(existing) ? existing.find((c) => typeof c.body === 'string' && c.body.includes(MARKER)) : null;
       if (prev) {
-        await fetch(`${apiBase}/issues/comments/${prev.id}`, {
+        const patchRes = await fetch(`${apiBase}/issues/comments/${prev.id}`, {
           method: 'PATCH',
           headers: ghHeaders,
           body: JSON.stringify({ body: comment }),
         });
+        await assertGitHubOk(patchRes, 'update PR comment');
       } else {
-        await fetch(`${apiBase}/issues/${prNumber}/comments`, {
+        const postRes = await fetch(`${apiBase}/issues/${prNumber}/comments`, {
           method: 'POST',
           headers: ghHeaders,
           body: JSON.stringify({ body: comment }),
         });
+        await assertGitHubOk(postRes, 'post PR comment');
       }
     }
   }

@@ -3,7 +3,7 @@
   "name": "io.github.MikeKovetsky/preflight",
   "title": "Preflight",
   "description": "Your agent writes 50 drafts. Preflight picks which one ships. Pre-launch A/B evals over MCP.",
-  "version": "0.16.0",
+  "version": "0.16.2",
   "repository": {
     "url": "https://github.com/MikeKovetsky/preflight",
     "source": "github"

@@ -57,15 +57,15 @@ bearer_token_env_var = "PREFLIGHT_API_KEY"
 npx run-preflight signup you@company.com
 
 # Compare two variants (text, URLs, or local PNG/JPG files)
-npx run-preflight decide "Headline A" "Headline B" --surface landing_page_hero --audience "AI founders"
+npx run-preflight decide "Headline A" "Headline B" --surface landing_page --audience "AI founders"
 
-# Evolve stronger copy with verified fact & claim linting
-npx run-preflight evolve "Baseline headline" --surface landing_page_hero --facts "free $10 key,no card"
+# Evolve stronger copy with verified fact & claim linting (use --rounds 1 for fast checks)
+npx run-preflight evolve "Baseline headline" --surface landing_page_hero --rounds 1 --facts "free $10 key,no card"
 ```
 
 ### 4. GitHub Action (PR Conversion Gate)
 ```yaml
-- uses: MikeKovetsky/preflight@v0.16.0
+- uses: MikeKovetsky/preflight@v0.16.2
   with:
     api_key: ${{ secrets.PREFLIGHT_API_KEY }}
     baseline_url: https://yourapp.com/pricing
@@ -83,7 +83,7 @@ See [examples/github-pr-gate.yml](examples/github-pr-gate.yml) for a full workfl
 | Tool | What it does | Typical cost |
 |---|---|---:|
 | **`decide`** | Compares `2..N` variants (copy, URLs, screenshots, still ad images) blind in both presentation orders, with 4 checks on the deciding pair. Returns `DECISIVE_WIN` only when all 4 agree, else `TIED_LOW_SIGNAL`. | ~$0.07 |
-| **`evolve`** | Runs a bounded multi-round generation, deterministic claim/length linting (`verified_facts`, `banned_claims`), and pairwise ranking loop with a fresh 4-answer holdout exit check (`overfit_warning`). | ~$0.20 |
+| **`evolve`** | Runs a bounded multi-round generation, deterministic claim/length linting (`verified_facts`, `banned_claims`), and pairwise ranking loop with a fresh 4-answer holdout exit check (`overfit_warning`). | Token-metered at cost (`max_rounds: 1` for fast checks) |
 | **`report`** | Grades a prior `prediction_id` against real post-launch results (pure NumPy, zero LLM calls) and automatically rebates **100% of the call cost** when the submitted variants match the pre-registered SHA-256 hashes. | $0 (+100% rebate) |
 
 ---

@@ -12,20 +12,16 @@ Use this skill whenever an agent drafts lifecycle, onboarding, newsletter, or pr
 - **Real subscriber email A/B tests (343 pairs, blind):** `71.9%` (`493/686`) overall (`64%–68%` balanced accuracy, `5–12` points ahead of Claude Fable 5.2 asked the same question).
 - **Important nuance:** Measured on warm subscriber emails (screenshots and full copy). Cold outbound spam or deliverability issues are outside scope. Big sends still benefit from a live holdout split.
 
-## Connect Preflight MCP
+## Connect Preflight
 
-Endpoint: `https://preflight.tech/api/mcp` (Streamable HTTP, OAuth 2.1 or Bearer API key; free `$10` starter key with no card at `https://preflight.tech/signup`).
-
-```bash
-claude mcp add --transport http preflight https://preflight.tech/api/mcp
-```
+Use the hosted MCP server at `https://preflight.tech/api/mcp` (OAuth 2.1 or Bearer key from `https://preflight.tech/signup`) or run the zero-dependency CLI (`npx run-preflight decide email_a.txt email_b.txt --surface email`).
 
 ## Recommended Email Workflow
 
 1. **Compare two drafts or screenshots (`decide`):**
-   - Pass both full drafts (subject line + preview text + body, or rendered email screenshots via `media`) with `surface: "cta"` or `surface: "auto"`, target `audience`, and `goal` (e.g., `"get trial users to book onboarding"` or `"increase click-through to pricing"`).
+   - Pass both full drafts (subject line + preview text + body, or rendered email screenshots via `media`) with `surface: "email"` (or `"cta"`), target `audience`, and `goal` (e.g., `"get trial users to book onboarding"` or `"increase click-through to pricing"`).
    - Ship the winner on `DECISIVE_WIN`. On `TIED_LOW_SIGNAL`, test a genuinely different hook, offer framing, or CTA structure.
 2. **Evolve subject lines or email hooks (`evolve`):**
    - Pass your current best email or subject line in `baseline_assets`, supply `verified_facts` and `banned_claims`, and inspect `overfit_warning` before sending.
-3. **Report live results (`report`, $0 + 100% credit rebate):**
-   - Once open/click/conversion results settle from a same-time send, call `report(prediction_id=..., outcomes=[...], variants=[...], metric_name="ctr")` to grade Preflight and automatically refund 100% of the call cost.
+3. **Optional post-send grading (`report`, $0):**
+   - Only if the user asks to grade Preflight against settled live send metrics (and claim a 100% credit rebate), call `report` with `prediction_id`, `metric_name: "ctr"`, `outcomes` (including `impressions >= 200` or `sample_size >= 100`), and the original unmodified `variants`.

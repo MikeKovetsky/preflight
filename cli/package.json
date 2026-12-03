@@ -1,6 +1,6 @@
 {
   "name": "run-preflight",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "Pre-launch conversion evals and copy evolution CLI for AI agents (Preflight MCP client).",
   "type": "module",
   "bin": {

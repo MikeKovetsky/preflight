@@ -11,13 +11,27 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
+    env:
+      PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.preview.yourapp.com/pricing
     steps:
+      - name: Wait for PR preview deployment to respond HTTP 200
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null "$PREVIEW_URL"; then
+              echo "Preview is live: $PREVIEW_URL"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for $PREVIEW_URL" >&2
+          exit 1
+
       - name: Compare PR preview against production
-        uses: MikeKovetsky/preflight@v0.16.0
+        uses: MikeKovetsky/preflight@v0.16.2
         with:
           api_key: ${{ secrets.PREFLIGHT_API_KEY }}
           baseline_url: https://yourapp.com/pricing
-          candidate_url: https://pr-${{ github.event.pull_request.number }}.preview.yourapp.com/pricing
+          candidate_url: ${{ env.PREVIEW_URL }}
           surface: pricing
           audience: "Technical founders evaluating developer tools"
           goal: "Start a free signup"

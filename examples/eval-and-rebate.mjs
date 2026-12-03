@@ -16,6 +16,25 @@ if (!API_KEY) {
   process.exit(1);
 }
 
+async function parseMcpBody(res) {
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  const text = await res.text();
+  if (ct.includes('text/event-stream') || text.trimStart().startsWith('data:')) {
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.startsWith('data:')) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      try {
+        const parsed = JSON.parse(payload);
+        if (parsed && (parsed.result !== undefined || parsed.error !== undefined)) return parsed;
+      } catch {
+        // skip non-JSON SSE frames
+      }
+    }
+  }
+  return JSON.parse(text);
+}
+
 async function callTool(name, args) {
   const res = await fetch(MCP_URL, {
     method: 'POST',
@@ -31,7 +50,7 @@ async function callTool(name, args) {
       params: { name, arguments: args },
     }),
   });
-  const body = await res.json();
+  const body = await parseMcpBody(res);
   if (!res.ok || body?.error || body?.result?.isError) {
     throw new Error(body?.error?.message || body?.result?.content?.[0]?.text || `HTTP ${res.status}`);
   }
@@ -44,7 +63,7 @@ const variants = [
 ];
 
 const decision = await callTool('decide', {
-  surface: 'landing_page_hero',
+  surface: 'landing_page',
   audience: 'AI founders and developers using Claude Code or Cursor',
   goal: 'Connect Preflight MCP or claim a free $10 API key',
   variants,
@@ -53,9 +72,14 @@ const decision = await callTool('decide', {
 console.log('Prediction ID:', decision.prediction_id);
 console.log('Verdict:', decision.verdict_status);
 console.log('Ranked:', decision.items.map((it) => `#${it.rank} ${it.id} (${it.hybrid_score})`).join(', '));
+if (decision.meta?.judge?.why_winner?.length) {
+  console.log('Why:', decision.meta.judge.why_winner.join(' '));
+}
 
 // After your live split test settles, pass the original `variants` alongside `outcomes`
-// so Preflight verifies the SHA-256 hashes and refunds 100% of the call cost:
+// (each variant meeting at least one exposure minimum: impressions>=200, clicks>=20,
+// conversions>=5, spend>=10, or sample_size>=100) so Preflight verifies the SHA-256
+// hashes and refunds 100% of the call cost:
 //
 // const graded = await callTool('report', {
 //   prediction_id: decision.prediction_id,
