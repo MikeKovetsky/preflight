@@ -4,9 +4,10 @@
  * Talks directly to the hosted Streamable HTTP MCP endpoint (`https://preflight.tech/api/mcp`).
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const DEFAULT_BASE_URL = (process.env.PREFLIGHT_BASE_URL || 'https://preflight.tech').replace(/\/+$/, '');
 const CONFIG_PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'preflight', 'config.json');
@@ -292,7 +293,15 @@ export async function runCli(argv, deps = {}) {
   throw new Error(`Unknown command: ${command}. Run \`preflight help\`.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isMain = (() => {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return import.meta.url === `file://${process.argv[1]}`;
+  }
+})();
+
+if (isMain) {
   runCli(process.argv.slice(2)).catch((err) => {
     console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);

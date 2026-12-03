@@ -1,11 +1,11 @@
 {
   "name": "run-preflight",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Pre-launch conversion evals and copy evolution CLI for AI agents (Preflight MCP client).",
   "type": "module",
   "bin": {
-    "run-preflight": "./bin/preflight.mjs",
-    "preflight": "./bin/preflight.mjs"
+    "run-preflight": "bin/preflight.mjs",
+    "preflight": "bin/preflight.mjs"
   },
   "files": [
     "bin/",
@@ -14,7 +14,7 @@
   "homepage": "https://preflight.tech",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MikeKovetsky/preflight.git",
+    "url": "git+https://github.com/MikeKovetsky/preflight.git",
     "directory": "cli"
   },
   "bugs": {
