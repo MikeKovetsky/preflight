@@ -1,8 +1,10 @@
 # Preflight
 
+[![Preflight MCP server on Glama](https://glama.ai/mcp/servers/MikeKovetsky/preflight/badges/score.svg)](https://glama.ai/mcp/servers/MikeKovetsky/preflight) [![npm run-preflight](https://img.shields.io/npm/v/run-preflight)](https://www.npmjs.com/package/run-preflight) [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.MikeKovetsky%2Fpreflight-blue)](https://preflight.tech/mcp)
+
 ### Your agent writes 50 drafts. Preflight picks which one ships.
 
-Add Preflight to Claude Code, Cursor, or Codex in one command. Compare ads, emails, copy, and UI blind before spending traffic, evolve stronger variants, and earn a **100% credit rebate** when you report real outcomes.
+Add Preflight to Claude Code, Cursor, or Codex in one command. Compare still & video ads, emails, landing pages, copy, and UI blind before spending traffic, evolve stronger variants, and earn an automatic **100% credit rebate** when you report outcomes (or connect Meta Ads read-only  at [preflight.tech/account#meta](https://preflight.tech/account#meta)).
 
 > **Free `$10` starter balance on signup · No credit card · Private by default · Pay per call at cost**  
 > Website & benchmarks: [preflight.tech](https://preflight.tech) · Hosted MCP: `https://preflight.tech/api/mcp`
@@ -17,7 +19,7 @@ npx skills add MikeKovetsky/preflight
 ```
 Installs four focused skills (or pick one with `--skill`):
 - `preflight`: Universal `decide` / `evolve` / `report` workflow
-- `preflight-ads`: Pre-spend ranking & creative brief evolution for still image ads
+- `preflight-ads`: Pre-spend ranking & creative brief evolution for still & video ads
 - `preflight-emails`: Pre-send A/B evaluation for marketing & lifecycle emails
 - `preflight-copy`: Bounded evolutionary copy optimization for heroes, CTAs, paywalls, and pricing
 
