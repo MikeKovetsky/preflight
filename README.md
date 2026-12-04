@@ -4,7 +4,7 @@
 
 ### Your agent writes 50 drafts. Preflight picks which one ships.
 
-Add Preflight to Claude Code, Cursor, or Codex in one command. Compare still & video ads, emails, landing pages, copy, and UI blind before spending traffic, evolve stronger variants, and earn an automatic **100% credit rebate** when you report outcomes (or connect Meta Ads read-only  at [preflight.tech/account#meta](https://preflight.tech/account#meta)).
+Add Preflight to Claude Code, Cursor, or Codex in one command. Compare still & video ads, emails, landing pages, copy, and UI blind before spending traffic, evolve stronger variants, and earn an automatic **100% credit rebate** when you report outcomes (or connect Meta Ads read-only `ads_read` at [preflight.tech/account#meta](https://preflight.tech/account#meta)).
 
 > **Free `$10` starter balance on signup · No credit card · Private by default · Pay per call at cost**  
 > Website & benchmarks: [preflight.tech](https://preflight.tech) · Hosted MCP: `https://preflight.tech/api/mcp`
